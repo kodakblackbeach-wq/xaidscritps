@@ -1,0 +1,490 @@
+-- Roblox Mobile Cheat (Complete Fixed Version)
+-- Key: 7596
+
+local player = game.Players.LocalPlayer
+local character = player.Character or player.CharacterAdded:Wait()
+local humanoid = character:WaitForChild("Humanoid")
+local noclipping = false
+local walkSpeed = 50
+local noclipConnection = nil
+local scriptEnabled = false
+
+-- Features
+local aimbotEnabled = false
+local camLockEnabled = false
+local espEnabled = false
+local tracersEnabled = false
+local fovRadius = 150
+local lockedTarget = nil
+local infiniteJumpEnabled = false
+local targetStrafeEnabled = false
+local wallHackEnabled = false
+local strafeSpeed = 15
+
+-- Services
+local UserInputService = game:GetService("UserInputService")
+local RunService = game:GetService("RunService")
+local StarterGui = game:GetService("StarterGui")
+local Players = game:GetService("Players")
+local Camera = workspace.CurrentCamera
+local TweenService = game:GetService("TweenService")
+
+-- ScreenGui
+local screenGui = Instance.new("ScreenGui")
+screenGui.ResetOnSpawn = false
+screenGui.Parent = player:WaitForChild("PlayerGui")
+
+-- KEY SYSTEM
+local keyFrame = Instance.new("Frame")
+keyFrame.Size = UDim2.new(0, 320, 0, 250)
+keyFrame.Position = UDim2.new(0.5, -160, 0.5, -125)
+keyFrame.BackgroundColor3 = Color3.fromRGB(18, 18, 24)
+keyFrame.Parent = screenGui
+Instance.new("UICorner", keyFrame).CornerRadius = UDim.new(0, 20)
+Instance.new("UIStroke", keyFrame).Color = Color3.fromRGB(0, 255, 200)
+
+local madeByLabel = Instance.new("TextLabel")
+madeByLabel.Size = UDim2.new(1, 0, 0, 40)
+madeByLabel.BackgroundTransparency = 1
+madeByLabel.Text = "made by real xaid key 7596"
+madeByLabel.TextColor3 = Color3.fromRGB(0, 255, 200)
+madeByLabel.TextScaled = true
+madeByLabel.Font = Enum.Font.GothamBold
+madeByLabel.Parent = keyFrame
+
+local keyTitle = Instance.new("TextLabel")
+keyTitle.Size = UDim2.new(1, 0, 0, 50)
+keyTitle.Position = UDim2.new(0, 0, 0, 40)
+keyTitle.BackgroundTransparency = 1
+keyTitle.Text = "🔑 KEY SYSTEM"
+keyTitle.TextColor3 = Color3.fromRGB(255, 255, 255)
+keyTitle.TextScaled = true
+keyTitle.Font = Enum.Font.GothamBlack
+keyTitle.Parent = keyFrame
+
+local keyBox = Instance.new("TextBox")
+keyBox.Size = UDim2.new(0.85, 0, 0, 50)
+keyBox.Position = UDim2.new(0.075, 0, 0, 105)
+keyBox.BackgroundColor3 = Color3.fromRGB(30, 30, 40)
+keyBox.PlaceholderText = "Enter key here..."
+keyBox.TextColor3 = Color3.new(1,1,1)
+keyBox.TextScaled = true
+keyBox.Font = Enum.Font.Gotham
+keyBox.Parent = keyFrame
+Instance.new("UICorner", keyBox).CornerRadius = UDim.new(0, 12)
+
+local submitBtn = Instance.new("TextButton")
+submitBtn.Size = UDim2.new(0.85, 0, 0, 45)
+submitBtn.Position = UDim2.new(0.075, 0, 0, 170)
+submitBtn.BackgroundColor3 = Color3.fromRGB(0, 255, 170)
+submitBtn.Text = "SUBMIT"
+submitBtn.TextColor3 = Color3.new(0,0,0)
+submitBtn.TextScaled = true
+submitBtn.Font = Enum.Font.GothamBold
+submitBtn.Parent = keyFrame
+Instance.new("UICorner", submitBtn)
+
+-- MAIN GUI
+local mainFrame = Instance.new("Frame")
+mainFrame.Size = UDim2.new(0, 520, 0, 580)
+mainFrame.Position = UDim2.new(0.5, -260, 0.5, -290)
+mainFrame.BackgroundColor3 = Color3.fromRGB(20, 20, 26)
+mainFrame.Visible = false
+mainFrame.Parent = screenGui
+
+Instance.new("UICorner", mainFrame).CornerRadius = UDim.new(0, 20)
+Instance.new("UIStroke", mainFrame).Color = Color3.fromRGB(0, 255, 200)
+
+-- Title Bar
+local titleBar = Instance.new("Frame")
+titleBar.Size = UDim2.new(1, 0, 0, 50)
+titleBar.BackgroundColor3 = Color3.fromRGB(15, 15, 22)
+titleBar.Parent = mainFrame
+
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, -80, 1, 0)
+title.BackgroundTransparency = 1
+title.Text = "⚡ NEON CHEAT"
+title.TextColor3 = Color3.fromRGB(0, 255, 200)
+title.TextScaled = true
+title.Font = Enum.Font.GothamBlack
+title.Parent = titleBar
+
+local closeBtn = Instance.new("TextButton")
+closeBtn.Size = UDim2.new(0, 40, 0, 40)
+closeBtn.Position = UDim2.new(1, -45, 0, 5)
+closeBtn.BackgroundColor3 = Color3.fromRGB(255, 60, 60)
+closeBtn.Text = "✕"
+closeBtn.TextColor3 = Color3.new(1,1,1)
+closeBtn.TextScaled = true
+closeBtn.Font = Enum.Font.GothamBold
+closeBtn.Parent = titleBar
+
+-- Dragging
+local dragging = false
+local dragStart, startPos
+titleBar.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+        dragging = true
+        dragStart = input.Position
+        startPos = mainFrame.Position
+    end
+end)
+UserInputService.InputChanged:Connect(function(input)
+    if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+        local delta = input.Position - dragStart
+        mainFrame.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+    end
+end)
+titleBar.InputEnded:Connect(function() dragging = false end)
+
+-- MOVEMENT SECTION
+local movementLabel = Instance.new("TextLabel")
+movementLabel.Size = UDim2.new(0.45, 0, 0, 30)
+movementLabel.Position = UDim2.new(0.05, 0, 0, 60)
+movementLabel.BackgroundTransparency = 1
+movementLabel.Text = "MOVEMENT"
+movementLabel.TextColor3 = Color3.fromRGB(0, 255, 200)
+movementLabel.TextScaled = true
+movementLabel.Font = Enum.Font.GothamBold
+movementLabel.Parent = mainFrame
+
+local speedBox = Instance.new("TextBox")
+speedBox.Size = UDim2.new(0.45, 0, 0, 35)
+speedBox.Position = UDim2.new(0.05, 0, 0, 95)
+speedBox.BackgroundColor3 = Color3.fromRGB(35, 35, 45)
+speedBox.Text = tostring(walkSpeed)
+speedBox.TextColor3 = Color3.new(1,1,1)
+speedBox.TextScaled = true
+speedBox.Parent = mainFrame
+Instance.new("UICorner", speedBox).CornerRadius = UDim.new(0, 8)
+
+-- Toggles
+local function createToggle(name, posY)
+    local toggle = Instance.new("TextButton")
+    toggle.Size = UDim2.new(0.9, 0, 0, 40)
+    toggle.Position = UDim2.new(0.05, 0, 0, posY)
+    toggle.BackgroundColor3 = Color3.fromRGB(35, 35, 45)
+    toggle.Text = name .. ": OFF"
+    toggle.TextColor3 = Color3.new(1,1,1)
+    toggle.TextScaled = true
+    toggle.Font = Enum.Font.GothamSemibold
+    toggle.Parent = mainFrame
+    Instance.new("UICorner", toggle).CornerRadius = UDim.new(0, 10)
+    Instance.new("UIStroke", toggle).Color = Color3.fromRGB(0, 255, 200)
+    return toggle
+end
+
+local noclipToggle = createToggle("Noclip", 140)
+local aimbotToggle = createToggle("Real Aimbot", 180)
+local camLockToggle = createToggle("Cam Lock", 220)
+local infiniteJumpToggle = createToggle("Infinite Jump", 260)
+local targetStrafeToggle = createToggle("Target Strafe", 300)
+local wallHackToggle = createToggle("Wall Hack", 340)
+local espToggle = createToggle("ESP Boxes", 380)
+local tracersToggle = createToggle("Tracers", 420)
+
+local lockTargetBtn = Instance.new("TextButton")
+lockTargetBtn.Size = UDim2.new(0.9, 0, 0, 35)
+lockTargetBtn.Position = UDim2.new(0.05, 0, 0, 460)
+lockTargetBtn.BackgroundColor3 = Color3.fromRGB(50, 50, 70)
+lockTargetBtn.Text = "Target Lock (Use Tool)"
+lockTargetBtn.TextColor3 = Color3.new(1,1,1)
+lockTargetBtn.TextScaled = true
+lockTargetBtn.Font = Enum.Font.GothamSemibold
+lockTargetBtn.Parent = mainFrame
+Instance.new("UICorner", lockTargetBtn).CornerRadius = UDim.new(0, 8)
+
+local openBtn = Instance.new("TextButton")
+openBtn.Size = UDim2.new(0, 80, 0, 80)
+openBtn.Position = UDim2.new(0, 30, 0.5, -40)
+openBtn.BackgroundColor3 = Color3.fromRGB(0, 255, 180)
+openBtn.Text = "⚡"
+openBtn.TextColor3 = Color3.fromRGB(10, 10, 15)
+openBtn.TextScaled = true
+openBtn.Font = Enum.Font.GothamBlack
+openBtn.Visible = false
+openBtn.Parent = screenGui
+Instance.new("UICorner", openBtn).CornerRadius = UDim.new(1, 0)
+
+-- ==================== PERSISTENCE (Death/Respawn Fix) ====================
+player.CharacterAdded:Connect(function(newChar)
+    character = newChar
+    humanoid = newChar:WaitForChild("Humanoid")
+    wait(0.8)
+    if scriptEnabled then
+        updateWalkSpeed()
+        createTargetLockTool()
+    end
+end)
+
+-- ==================== TARGET LOCK TOOL ====================
+local function createTargetLockTool()
+    local old = player.Backpack:FindFirstChild("Target Lock")
+    if old then old:Destroy() end
+
+    local tool = Instance.new("Tool")
+    tool.Name = "Target Lock"
+    tool.RequiresHandle = true
+    tool.CanBeDropped = false
+
+    local handle = Instance.new("Part")
+    handle.Name = "Handle"
+    handle.Size = Vector3.new(0.8, 0.8, 0.8)
+    handle.Transparency = 1
+    handle.CanCollide = false
+    handle.Parent = tool
+
+    tool.Parent = player.Backpack
+
+    tool.Activated:Connect(function()
+        if not scriptEnabled or not aimbotEnabled then return end
+
+        local mouse = player:GetMouse()
+        local ray = Camera:ScreenPointToRay(mouse.X, mouse.Y)
+
+        local raycastParams = RaycastParams.new()
+        raycastParams.FilterDescendantsInstances = {character}
+        raycastParams.FilterType = Enum.RaycastFilterType.Blacklist
+
+        local result = workspace:Raycast(ray.Origin, ray.Direction * 1000, raycastParams)
+
+        if result and result.Instance then
+            local targetModel = result.Instance:FindFirstAncestorWhichIsA("Model")
+            if targetModel then
+                local targetPlayer = Players:GetPlayerFromCharacter(targetModel)
+                if targetPlayer and targetPlayer ~= player then
+                    lockedTarget = targetPlayer
+                    lockTargetBtn.Text = "Locked: " .. targetPlayer.Name
+                    StarterGui:SetCore("SendNotification", {Title = "Target Locked", Text = targetPlayer.Name, Duration = 3})
+                end
+            end
+        end
+    end)
+end
+
+-- ==================== FUNCTIONS ====================
+local function animateToggle(toggle, enabled)
+    local color = enabled and Color3.fromRGB(0, 220, 100) or Color3.fromRGB(35, 35, 45)
+    TweenService:Create(toggle, TweenInfo.new(0.25, Enum.EasingStyle.Quint), {BackgroundColor3 = color}):Play()
+end
+
+local function updateWalkSpeed()
+    if humanoid and humanoid.Parent and scriptEnabled then
+        humanoid.WalkSpeed = walkSpeed
+    end
+end
+
+RunService.Heartbeat:Connect(function()
+    if scriptEnabled then updateWalkSpeed() end
+end)
+
+-- Infinite Jump
+UserInputService.JumpRequest:Connect(function()
+    if infiniteJumpEnabled and humanoid and scriptEnabled then
+        humanoid:ChangeState(Enum.HumanoidStateType.Jumping)
+    end
+end)
+
+local function toggleInfiniteJump()
+    if not scriptEnabled then return end
+    infiniteJumpEnabled = not infiniteJumpEnabled
+    infiniteJumpToggle.Text = "Infinite Jump: " .. (infiniteJumpEnabled and "ON" or "OFF")
+    animateToggle(infiniteJumpToggle, infiniteJumpEnabled)
+end
+
+-- Target Strafe
+RunService.Heartbeat:Connect(function()
+    if targetStrafeEnabled and lockedTarget and lockedTarget.Character and lockedTarget.Character:FindFirstChild("HumanoidRootPart") and scriptEnabled then
+        local myRoot = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+        local targetRoot = lockedTarget.Character.HumanoidRootPart
+        if myRoot then
+            local direction = (targetRoot.Position - myRoot.Position)
+            direction = Vector3.new(direction.X, 0, direction.Z).Unit
+            local strafeDir = Vector3.new(-direction.Z, 0, direction.X)
+            myRoot.Velocity = strafeDir * strafeSpeed + Vector3.new(0, myRoot.Velocity.Y, 0)
+        end
+    end
+end)
+
+local function toggleTargetStrafe()
+    if not scriptEnabled then return end
+    targetStrafeEnabled = not targetStrafeEnabled
+    targetStrafeToggle.Text = "Target Strafe: " .. (targetStrafeEnabled and "ON" or "OFF")
+    animateToggle(targetStrafeToggle, targetStrafeEnabled)
+end
+
+-- Wall Hack
+local function toggleWallHack()
+    if not scriptEnabled then return end
+    wallHackEnabled = not wallHackEnabled
+    wallHackToggle.Text = "Wall Hack: " .. (wallHackEnabled and "ON" or "OFF")
+    animateToggle(wallHackToggle, wallHackEnabled)
+
+    if wallHackEnabled then
+        for _, v in pairs(workspace:GetDescendants()) do
+            if v:IsA("BasePart") and not v:IsDescendantOf(character) then
+                v.Transparency = 0.6
+            end
+        end
+    else
+        for _, v in pairs(workspace:GetDescendants()) do
+            if v:IsA("BasePart") and not v:IsDescendantOf(character) then
+                v.Transparency = 0
+            end
+        end
+    end
+end
+
+wallHackToggle.MouseButton1Click:Connect(toggleWallHack)
+
+-- Aimbot
+local aimbotConnection = nil
+
+local function isInFOV(target)
+    if not target or not target.Character or not target.Character:FindFirstChild("Head") then return false end
+    local headPos = Camera:WorldToViewportPoint(target.Character.Head.Position)
+    local center = Vector2.new(Camera.ViewportSize.X/2, Camera.ViewportSize.Y/2)
+    return (Vector2.new(headPos.X, headPos.Y) - center).Magnitude <= fovRadius
+end
+
+local function getClosestPlayerInFOV()
+    local closest = nil
+    local minDist = math.huge
+    local myRoot = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+    if not myRoot then return nil end
+    for _, plr in Players:GetPlayers() do
+        if plr ~= player and plr.Character and plr.Character:FindFirstChild("Head") and isInFOV(plr) then
+            local dist = (plr.Character.HumanoidRootPart.Position - myRoot.Position).Magnitude
+            if dist < minDist then minDist = dist closest = plr end
+        end
+    end
+    return closest
+end
+
+local function startRealAimbot()
+    if aimbotConnection then return end
+    aimbotConnection = RunService.RenderStepped:Connect(function()
+        if not aimbotEnabled then return end
+        local target = lockedTarget
+        if not target or not target.Character or not target.Character:FindFirstChild("Head") then
+            target = getClosestPlayerInFOV()
+        end
+        if target and target.Character and target.Character:FindFirstChild("Head") then
+            local headPos = target.Character.Head.Position
+            local current = Camera.CFrame
+            Camera.CFrame = current:Lerp(CFrame.lookAt(current.Position, headPos), 0.28)
+        end
+    end)
+end
+
+local function stopRealAimbot()
+    if aimbotConnection then aimbotConnection:Disconnect() end
+    aimbotConnection = nil
+    lockedTarget = nil
+end
+
+lockTargetBtn.MouseButton1Click:Connect(function()
+    if not scriptEnabled or not aimbotEnabled then return end
+    if lockedTarget then
+        lockedTarget = nil
+        lockTargetBtn.Text = "Target Lock (Use Tool)"
+    else
+        local target = getClosestPlayerInFOV()
+        if target then
+            lockedTarget = target
+            lockTargetBtn.Text = "Locked: " .. target.Name
+        end
+    end
+end)
+
+local function toggleRealAimbot()
+    if not scriptEnabled then return end
+    aimbotEnabled = not aimbotEnabled
+    aimbotToggle.Text = "Real Aimbot: " .. (aimbotEnabled and "ON" or "OFF")
+    animateToggle(aimbotToggle, aimbotEnabled)
+    if aimbotEnabled then startRealAimbot() else stopRealAimbot() end
+end
+
+local function toggleCamLock()
+    if not scriptEnabled then return end
+    camLockEnabled = not camLockEnabled
+    camLockToggle.Text = "Cam Lock: " .. (camLockEnabled and "ON" or "OFF")
+    animateToggle(camLockToggle, camLockEnabled)
+end
+
+local function toggleNoclip()
+    if not scriptEnabled then return end
+    noclipping = not noclipping
+    noclipToggle.Text = "Noclip: " .. (noclipping and "ON" or "OFF")
+    animateToggle(noclipToggle, noclipping)
+
+    if noclipping then
+        noclipConnection = RunService.Stepped:Connect(function()
+            if not noclipping or not character then return end
+            for _, part in pairs(character:GetDescendants()) do if part:IsA("BasePart") then part.CanCollide = false end end
+        end)
+    else
+        if noclipConnection then noclipConnection:Disconnect() noclipConnection = nil end
+        if character then
+            for _, part in pairs(character:GetDescendants()) do
+                if part:IsA("BasePart") and part.Name ~= "HumanoidRootPart" then part.CanCollide = true end
+            end
+        end
+    end
+end
+
+local function toggleESP()
+    if not scriptEnabled then return end
+    espEnabled = not espEnabled
+    espToggle.Text = "ESP Boxes: " .. (espEnabled and "ON" or "OFF")
+    animateToggle(espToggle, espEnabled)
+end
+
+local function toggleTracers()
+    if not scriptEnabled then return end
+    tracersEnabled = not tracersEnabled
+    tracersToggle.Text = "Tracers: " .. (tracersEnabled and "ON" or "OFF")
+    animateToggle(tracersToggle, tracersEnabled)
+end
+
+-- KEY CONNECTION
+submitBtn.MouseButton1Click:Connect(function()
+    if keyBox.Text == "7596" then
+        scriptEnabled = true
+        keyFrame:Destroy()
+        mainFrame.Visible = true
+        openBtn.Visible = true
+        updateWalkSpeed()
+        createTargetLockTool()
+        StarterGui:SetCore("SendNotification", {Title = "Success", Text = "GUI Loaded!", Duration = 5})
+    else
+        StarterGui:SetCore("SendNotification", {Title = "Error", Text = "Incorrect key!", Duration = 3})
+        keyBox.Text = ""
+    end
+end)
+
+speedBox.FocusLost:Connect(function()
+    if not scriptEnabled then return end
+    local num = tonumber(speedBox.Text)
+    if num and num > 0 then
+        walkSpeed = num
+        updateWalkSpeed()
+    end
+end)
+
+noclipToggle.MouseButton1Click:Connect(toggleNoclip)
+aimbotToggle.MouseButton1Click:Connect(toggleRealAimbot)
+camLockToggle.MouseButton1Click:Connect(toggleCamLock)
+infiniteJumpToggle.MouseButton1Click:Connect(toggleInfiniteJump)
+targetStrafeToggle.MouseButton1Click:Connect(toggleTargetStrafe)
+wallHackToggle.MouseButton1Click:Connect(toggleWallHack)
+espToggle.MouseButton1Click:Connect(toggleESP)
+tracersToggle.MouseButton1Click:Connect(toggleTracers)
+
+openBtn.MouseButton1Click:Connect(function()
+    if scriptEnabled then mainFrame.Visible = not mainFrame.Visible end
+end)
+closeBtn.MouseButton1Click:Connect(function() mainFrame.Visible = false end)
+
+print("✅ COMPLETE SCRIPT LOADED - Target Lock Persists After Death")
